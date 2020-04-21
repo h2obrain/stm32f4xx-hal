@@ -150,6 +150,10 @@ pub mod flash;
 ))]
 pub mod fsmc_lcd;
 #[cfg(feature = "device-selected")]
+pub mod fmc;
+#[cfg(feature = "device-selected")]
+pub mod pin_defs;
+#[cfg(feature = "device-selected")]
 pub mod prelude;
 #[cfg(feature = "device-selected")]
 pub mod qei;

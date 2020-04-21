@@ -172,6 +172,8 @@ pub mod spi;
 #[cfg(feature = "device-selected")]
 pub mod syscfg;
 #[cfg(feature = "device-selected")]
+pub mod systick;
+#[cfg(feature = "device-selected")]
 pub mod time;
 #[cfg(feature = "device-selected")]
 pub mod timer;

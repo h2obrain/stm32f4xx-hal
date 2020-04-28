@@ -534,3 +534,7 @@ required-features = ["otg-fs", "usb_fs"] # stm32f401
 name = "ws2812-spi"
 required-features = ["device-selected"]
 
+[[example]]
+name = "systick-blinky"
+required-features = ["rt", "stm32f429"]
+

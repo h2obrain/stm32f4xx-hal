@@ -482,3 +482,7 @@ required-features = ["device-selected"]
 name = "spi_slave_dma_rtic"
 required-features = ["stm32f411", "rtic"]
 
+
+[[example]]
+name = "systick-blinky"
+required-features = ["rt", "stm32f429"]

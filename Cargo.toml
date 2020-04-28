@@ -483,6 +483,10 @@ name = "sd"
 required-features = ["gpiod", "sdio", "sdio-host"] # stm32f405
 
 [[example]]
+name = "sdram-stm32f429idisco"
+required-features = ["rt", "stm32f429"]
+
+[[example]]
 name = "serial"
 required-features = ["device-selected"]
 

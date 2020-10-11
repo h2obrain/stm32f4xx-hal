@@ -125,6 +125,8 @@ pub mod gpio;
 pub mod i2c;
 #[cfg(all(feature = "device-selected"))]
 pub mod i2s;
+#[cfg(all(feature = "device-selected", feature = "ltdc"))]
+pub mod ltdc;
 #[cfg(all(feature = "device-selected", feature = "usb_fs", feature = "otg-fs"))]
 pub mod otg_fs;
 #[cfg(all(

@@ -143,6 +143,7 @@ pub mod rng;
 pub mod dma;
 #[cfg(feature = "device-selected")]
 pub mod dwt;
+// TODO add feature-selector here!
 #[cfg(feature = "device-selected")]
 pub mod flash;
 #[cfg(all(

@@ -1,7 +1,7 @@
 //! LTDC interface (lcd/tft-display controller 8/16/32-bit parallel display interface)
 
-use crate::stm32;
-use crate::stm32::LTDC; //{LTDC,ltdc};
+use crate::pac;
+use crate::pac::LTDC; //{LTDC,ltdc};
 use crate::time::Hertz;
 
 /// LTDC specific types
@@ -386,7 +386,7 @@ impl<PINS, F> LtdcExt<PINS, F> for LTDC {
     {
         cortex_m::interrupt::free(|_| {
             // Enable fmc clock
-            let rcc = unsafe { &*stm32::RCC::ptr() };
+            let rcc = unsafe { &*pac::RCC::ptr() };
             if !rcc.apb2enr.read().ltdcen().is_enabled() {
                 // reset the LTDC
                 rcc.apb2enr.modify(|_, w| w.ltdcen().set_bit());
@@ -415,7 +415,7 @@ impl<PINS, F> LtdcExt<PINS, F> for LTDC {
                     w.pllsain()
                         .bits(
                             (192_000_000
-                                * ((*stm32::RCC::ptr()).pllcfgr.read().pllm().bits() as u32)
+                                * ((*pac::RCC::ptr()).pllcfgr.read().pllm().bits() as u32)
                                 / (hse_freq.into().0)) as u16,
                         )
                         //.pllsaip().bits(PllSaiP::Div2 as u8)

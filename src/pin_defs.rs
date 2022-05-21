@@ -5,7 +5,7 @@ use crate::gpio::Alternate;
 macro_rules! dev_uses {
     ($($DEV:ident),+) => {
         $(
-            use crate::stm32::$DEV;
+            use crate::pac::$DEV;
         )+
     }
 }

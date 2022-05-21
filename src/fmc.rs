@@ -3,14 +3,13 @@
 use core::mem;
 use cortex_m::asm;
 use embedded_hal::blocking::delay::DelayUs;
-use stm32f4::ResetValue;
 
 use crate::rcc::Clocks;
-use crate::stm32;
-use crate::stm32::fmc::sdcmr::MODE_AW;
-use crate::stm32::fmc::sdcr::{CAS_A, MWID_A, NB_A, NC_A, NR_A, RBURST_A, RPIPE_A, SDCLK_A};
-use crate::stm32::fmc::SDCMR;
-use crate::stm32::FMC;
+use crate::pac;
+use crate::pac::fmc::sdcmr::MODE_AW;
+use crate::pac::fmc::sdcr::{CAS_A, MWID_A, NB_A, NC_A, NR_A, RBURST_A, RPIPE_A, SDCLK_A};
+use crate::pac::fmc::SDCMR;
+use crate::pac::FMC;
 
 pub trait FmcBusyWait {
     fn busy_wait(&self) -> &Self;
@@ -244,7 +243,7 @@ impl<PINS> FmcSdram</*FMC,*/ PINS> {
 
         cortex_m::interrupt::free(|_| {
             // Enable fmc clock
-            let rcc = unsafe { &*stm32::RCC::ptr() };
+            let rcc = unsafe { &*pac::RCC::ptr() };
             if !rcc.ahb3enr.read().fmcen().is_enabled() {
                 // enable FMC (peripheral clock)
                 rcc.ahb3enr.modify(|_, w| w.fmcen().enabled());

@@ -351,6 +351,8 @@ impl ClockDuration {
             duration: ClockDurationValue::SecsF64(secs),
             clock: None,
         }
+    }
+    
     /// Returns calculated milliseconds as integer
     pub fn as_millis(self) -> u64 {
         self.as_nanos() as u64 * 1_000 / self.clock.raw() as u64

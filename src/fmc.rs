@@ -147,7 +147,7 @@ impl Default for FmcSdramTiming {
 impl FmcSdramTiming {
     fn ns_to_clk(clocks: &Clocks, config: &FmcSdramConfig, ns: u32, sub: u32, min: u32) -> u64 {
         let nclk = (
-            ns as u64 * clocks.hclk().0 as u64
+            ns as u64 * clocks.hclk().raw() as u64
                 / match config.sdclk {
                     SDCLK_A::DIV2 => 2,
                     SDCLK_A::DIV3 => 3,
@@ -435,7 +435,8 @@ impl<PINS> FmcSdram</*FMC,*/ PINS> {
                     .as_ptr()
                     .as_ref()
                     .unwrap()
-                    .write(|w| w.bits(SDCMR::reset_value()))
+                    .reset()
+//                    .write(|w| w.bits(SDCMR::reset_value()))
             }
             let sdcmr_tmp = unsafe { sdcmr_init.assume_init() };
 

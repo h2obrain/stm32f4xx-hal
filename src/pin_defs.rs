@@ -1,7 +1,5 @@
 // Uses
 
-use crate::gpio::Alternate;
-
 macro_rules! dev_uses {
     ($($DEV:ident),+) => {
         $(
@@ -257,7 +255,7 @@ macro_rules! pins {
     }),+) => {
         $(
             $(
-                impl $TRAIT for $PIN<Alternate<$AF>> {}
+                impl $TRAIT for $PIN<$AF> {}
             )+
         )+
     }

@@ -5,8 +5,10 @@ use cortex_m::peripheral::SYST;
 use cortex_m_rt::exception;
 
 use crate::rcc::Clocks;
-use crate::time::Hertz;
-use crate::timer::{Event, Timer};
+use fugit::HertzU32 as Hertz;
+//use crate::time::Hertz;
+
+use crate::timer::{SysEvent, Timer};
 
 use embedded_hal::blocking::delay::{DelayMs, DelayUs};
 
@@ -20,15 +22,13 @@ impl SysTickTime for SYST {
     where
         T: Into<Hertz>,
     {
-        let timeout_hz = timeout_hz.into();
-
         let mut systime = SysTickTimeStatic {
-            countdown: Timer::syst(self, timeout_hz, clocks),
+            countdown: Timer::syst(self, &clocks),
             systick: 0,
-            tick_to_ns: 1_000_000_000 / timeout_hz.0,
+            tick_to_ns: 1_000_000_000 / timeout_hz.into().raw(),
         };
 
-        systime.countdown.listen(Event::TimeOut);
+        systime.countdown.listen(SysEvent::Update);
 
         free(|_| unsafe {
             SYSTIME = Some(systime);

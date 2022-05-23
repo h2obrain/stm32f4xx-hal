@@ -23,7 +23,7 @@ repository = "https://github.com/stm32-rs/stm32f4xx-hal"
 version = "0.13.2"
 
 [package.metadata.docs.rs]
-features = ["stm32f429", "usb_fs", "can", "i2s", "fsmc_lcd", "ltdc", "rtic"]
+features = ["stm32f429", "usb_fs", "can", "i2s", "fmc", "fsmc_lcd", "ltdc", "rtic"]
 targets = ["thumbv7em-none-eabihf"]
 
 [dependencies]

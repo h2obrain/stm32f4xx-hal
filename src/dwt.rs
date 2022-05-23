@@ -261,9 +261,9 @@ impl ClockDuration {
             _ => {
                 if let Some(clk) = self.clock {
                     match self.duration {
-                        ClockDurationValue::Nanos(nanos) => Ok(nanos * clk.0 as u64 / 1_000),
-                        ClockDurationValue::SecsF32(secs) => Ok((secs * clk.0 as f32) as u64),
-                        ClockDurationValue::SecsF64(secs) => Ok((secs * clk.0 as f64) as u64),
+                        ClockDurationValue::Nanos(nanos) => Ok(nanos * clk.raw() as u64 / 1_000),
+                        ClockDurationValue::SecsF32(secs) => Ok((secs * clk.raw() as f32) as u64),
+                        ClockDurationValue::SecsF64(secs) => Ok((secs * clk.raw() as f64) as u64),
                         _ => Err("Unreachable"),
                     }
                 } else {
@@ -282,7 +282,7 @@ impl ClockDuration {
                 if let Some(clk) = self.clock {
                     match self.duration {
                         ClockDurationValue::Ticks(ticks) => {
-                            Ok(ticks as u64 * 1_000_000_000 / clk.0 as u64)
+                            Ok(ticks as u64 * 1_000_000_000 / clk.raw() as u64)
                         }
                         _ => Err("Unreachable"),
                     }
@@ -301,7 +301,7 @@ impl ClockDuration {
             _ => {
                 if let Some(clk) = self.clock {
                     match self.duration {
-                        ClockDurationValue::Ticks(ticks) => Ok(ticks as f32 / clk.0 as f32),
+                        ClockDurationValue::Ticks(ticks) => Ok(ticks as f32 / clk.raw() as f32),
                         _ => Err("Unreachable"),
                     }
                 } else {
@@ -319,7 +319,7 @@ impl ClockDuration {
             _ => {
                 if let Some(clk) = self.clock {
                     match self.duration {
-                        ClockDurationValue::Ticks(ticks) => Ok(ticks as f64 / clk.0 as f64),
+                        ClockDurationValue::Ticks(ticks) => Ok(ticks as f64 / clk.raw() as f64),
                         _ => Err("Unreachable"),
                     }
                 } else {
@@ -355,23 +355,11 @@ impl ClockDuration {
     
     /// Returns calculated milliseconds as integer
     pub fn as_millis(self) -> u64 {
-        self.as_nanos() as u64 * 1_000 / self.clock.raw() as u64
+        self.as_nanos().unwrap() as u64 * 1_000 / self.clock.unwrap().raw() as u64
     }
     /// Returns calculated microseconds as integer
     pub fn as_micros(self) -> u64 {
-        self.as_nanos() as u64 * 1_000_000 / self.clock.raw() as u64
-    }
-    /// Returns calculated nanoseconds as integer
-    pub fn as_nanos(self) -> u64 {
-        self.as_nanos() as u64 * 1_000_000_000 / self.clock.raw() as u64
-    }
-    /// Return calculated seconds as 32-bit float
-    pub fn as_secs_f32(self) -> f32 {
-        self.as_nanos() as f32 / self.clock.raw() as f32
-    }
-    /// Return calculated seconds as 64-bit float
-    pub fn as_secs_f64(self) -> f64 {
-        self.as_nanos() as f64 / self.clock.raw() as f64
+        self.as_nanos().unwrap() as u64 * 1_000_000 / self.clock.unwrap().raw() as u64
     }
 }
 

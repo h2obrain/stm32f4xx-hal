@@ -76,13 +76,13 @@ pub enum LtdcBlendingFactor {
 }
 
 /// helper-functions
-fn get_rgb888_from_rgb565(rgb565: u16) -> u32 {
+pub fn get_rgb888_from_rgb565(rgb565: u16) -> u32 {
     let rgb565_32 = rgb565 as u32;
     ((((rgb565_32) & 0xF800) >> (11 - 8)) / 31) << 16
         | ((((rgb565_32) & 0x07E0) << (8 - 5)) / 63) << 8
         | ((((rgb565_32) & 0x001F) << (8 - 0)) / 31) << 0
 }
-fn align_up_to(alignment: u16, alignee: u16) -> u16 {
+pub fn align_up_to(alignment: u16, alignee: u16) -> u16 {
     let off = alignee % alignment;
     if off == 0 {
         alignee
@@ -203,25 +203,25 @@ impl LtdcLowLevelExt for LTDC {
         ver = timing.v_sync - 1;
         /*assert!((hor&0xfff == hor) && (h&0x7ff == h));*/
         self.sscr
-            .write(|w| unsafe { w.hsw().bits(hor).vsh().bits(ver) });
+            .write(|w| w.hsw().bits(hor).vsh().bits(ver));
 
         hor += timing.h_back_porch;
         ver += timing.v_back_porch;
         /*assert((hor&0xfff == hor) && (ver&0x7ff == ver));*/
         self.bpcr
-            .write(|w| unsafe { w.ahbp().bits(hor).avbp().bits(ver) });
+            .write(|w| w.ahbp().bits(hor).avbp().bits(ver));
 
         hor += timing.h_active;
         ver += timing.v_active;
         /*assert((hor&0xfff == hor) && (ver&0x7ff == ver));*/
         self.awcr
-            .write(|w| unsafe { w.aaw().bits(hor).aah().bits(ver) });
+            .write(|w| w.aaw().bits(hor).aah().bits(ver));
 
         hor += timing.h_front_porch;
         ver += timing.v_front_porch;
         /*assert((hor&0xfff == hor) && (ver&0x7ff == ver));*/
         self.twcr
-            .write(|w| unsafe { w.totalw().bits(hor).totalh().bits(ver) });
+            .write(|w| w.totalw().bits(hor).totalh().bits(ver));
     }
 
     /* Enable layer */
@@ -276,7 +276,7 @@ impl LtdcLowLevelExt for LTDC {
             Layer2 => &self.layer2,
         }
         .cacr
-        .write(|w| unsafe { w.consta().bits(alpha) });
+        .write(|w| w.consta().bits(alpha));
     }
     /* Configure blending factors */
     fn set_blending_factors(
@@ -329,13 +329,13 @@ impl LtdcLowLevelExt for LTDC {
             Layer2 => &self.layer2,
         }
         .whpcr
-        .write(|w| unsafe { w.whstpos().bits(h_back_porch).whsppos().bits(h_active_end) });
+        .write(|w| w.whstpos().bits(h_back_porch).whsppos().bits(h_active_end));
         match layer {
             Layer1 => &self.layer1,
             Layer2 => &self.layer2,
         }
         .wvpcr
-        .write(|w| unsafe { w.wvstpos().bits(v_back_porch).wvsppos().bits(v_active_end) });
+        .write(|w| w.wvstpos().bits(v_back_porch).wvsppos().bits(v_active_end));
     }
     fn windowing_config_xywh(&self, layer: LtdcLayer, x: u16, y: u16, w: u16, h: u16) {
         let bpcr = self.bpcr.read();
@@ -350,7 +350,7 @@ impl LtdcLowLevelExt for LTDC {
             Layer2 => &self.layer2,
         }
         .cfblr
-        .write(|w| unsafe { w.cfbll().bits(length).cfbp().bits(pitch) });
+        .write(|w| w.cfbll().bits(length).cfbp().bits(pitch));
     }
     /* Configure the number of lines */
     fn set_fb_line_count(&self, layer: LtdcLayer, v_active: u16) {
@@ -359,7 +359,7 @@ impl LtdcLowLevelExt for LTDC {
             Layer2 => &self.layer2,
         }
         .cfblnr
-        .write(|w| unsafe { w.cfblnbr().bits(v_active) });
+        .write(|w| w.cfblnbr().bits(v_active));
     }
     /* Pixel buffers */
     fn set_fbuffer_address(&self, layer: LtdcLayer, fbuffer: u32) {
@@ -416,7 +416,7 @@ impl<PINS, F> LtdcExt<PINS, F> for LTDC {
                         .bits(
                             (192_000_000
                                 * ((*pac::RCC::ptr()).pllcfgr.read().pllm().bits() as u32)
-                                / (hse_freq.into().0)) as u16,
+                                / (hse_freq.into().raw())) as u16,
                         )
                         //.pllsaip().bits(PllSaiP::Div2 as u8)
                         .pllsaiq()

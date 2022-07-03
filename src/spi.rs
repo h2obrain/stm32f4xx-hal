@@ -40,7 +40,7 @@ use crate::pac::{spi1, RCC};
 use crate::rcc;
 
 use crate::rcc::Clocks;
-use fugit::HertzU32 as Hertz;
+use fugit::{HertzU32 as Hertz, RateExtU32 as _};
 
 /// SPI error
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
@@ -665,6 +665,11 @@ impl<SPI: Instance, PINS, TRANSFER_MODE, OPERATION> Spi<SPI, PINS, TRANSFER_MODE
     fn send_u8(&mut self, byte: u8) {
         // NOTE(write_volatile) see note above
         unsafe { ptr::write_volatile(&self.spi.dr as *const _ as *mut u8, byte) }
+    }
+
+    pub fn freq(&self, clock: Hertz) -> Hertz {
+        // Backcalculate clock
+        (clock.raw() >> (self.spi.cr1.read().br().bits() + 1)).Hz()
     }
 }
 

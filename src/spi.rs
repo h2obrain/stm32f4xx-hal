@@ -40,7 +40,7 @@ use crate::pac::{spi1, RCC};
 use crate::rcc;
 
 use crate::rcc::Clocks;
-use fugit::HertzU32 as Hertz;
+use fugit::{HertzU32 as Hertz, RateExtU32 as _};
 
 /// SPI error
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
@@ -684,6 +684,11 @@ impl<SPI: Instance, PINS, const BIDI: bool, W: FrameSize, OPERATION>
 impl<SPI: Instance, PINS, const BIDI: bool, OPERATION> Spi<SPI, PINS, BIDI, u8, OPERATION> {
     pub fn use_dma(self) -> DmaBuilder<SPI> {
         DmaBuilder { spi: self.spi }
+    }
+
+    pub fn freq(&self, clock: Hertz) -> Hertz {
+        // Backcalculate clock
+        (clock.raw() >> (self.spi.cr1.read().br().bits() + 1)).Hz()
     }
 }
 

@@ -467,12 +467,19 @@ impl<PINS> Ltdc<PINS> {
     fn config_access_begin(&self) {}
     fn config_access_end(&self) {}
 }
+
 pub trait LtdcController {
     fn config(&self, config: LtdcConfig) -> (u16, u16, u16);
     fn reload(&self, mode: LtdcReload);
     fn ready(&self) -> bool;
     fn set_buffer(&self, layer: LtdcLayer, buffer: *const u8);
 }
+impl core::fmt::Debug for dyn LtdcController {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        write!(f, "LtdcController(Something..TBD)")
+    }
+}
+
 impl<PINS> LtdcController for Ltdc<PINS> {
     fn config(&self, config: LtdcConfig) -> (u16, u16, u16) {
         // TODO reset everything

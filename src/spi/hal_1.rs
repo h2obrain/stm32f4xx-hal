@@ -162,10 +162,15 @@ mod blocking {
                 {
                     // probably erroneous implmentation!
                     fn flush(&mut self) -> Result<(), Self::Error> {
-                        // maybe replace this by a wait on 
-                        nb::block!(<Self as FullDuplex<u8>>::read(self))?;
-            
-                        Ok(())
+                        // maybe replace this by a wait on
+                        for _ in 0..10000 { 
+                            let sr = self.spi.sr.read();
+                            if sr.rxne().bit_is_clear() && sr.txe().bit_is_set() {
+                                return Ok(())
+                            }
+                        }
+//                        nb::Error::WouldBlock
+                        Err(Error::ModeFault)
                     }
                 }
 

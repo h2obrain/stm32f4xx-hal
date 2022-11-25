@@ -686,9 +686,9 @@ impl<SPI: Instance, PINS, const BIDI: bool, OPERATION> Spi<SPI, PINS, BIDI, u8, 
         DmaBuilder { spi: self.spi }
     }
 
-    pub fn freq(&self, clock: Hertz) -> Hertz {
+    pub fn freq(&self, clocks: &Clocks) -> Hertz {
         // Backcalculate clock
-        (clock.raw() >> (self.spi.cr1.read().br().bits() + 1)).Hz()
+        (SPI::clock(clocks).raw() >> (self.spi.cr1.read().br().bits() + 1)).Hz()
     }
 }
 

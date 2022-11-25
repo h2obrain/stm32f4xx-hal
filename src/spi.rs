@@ -667,9 +667,9 @@ impl<SPI: Instance, PINS, TRANSFER_MODE, OPERATION> Spi<SPI, PINS, TRANSFER_MODE
         unsafe { ptr::write_volatile(&self.spi.dr as *const _ as *mut u8, byte) }
     }
 
-    pub fn freq(&self, clock: Hertz) -> Hertz {
+    pub fn freq(&self, clocks: &Clocks) -> Hertz {
         // Backcalculate clock
-        (clock.raw() >> (self.spi.cr1.read().br().bits() + 1)).Hz()
+        (SPI::clock(clocks).raw() >> (self.spi.cr1.read().br().bits() + 1)).Hz()
     }
 }
 

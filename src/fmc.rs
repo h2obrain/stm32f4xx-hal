@@ -75,13 +75,13 @@ impl Default for FmcSdramConfig {
     fn default() -> Self {
         FmcSdramConfig {
             bank: FmcSdramBank::BANK1,
-            sdclk: SDCLK_A::DIV2,
-            memory_width: MWID_A::BITS16,
-            num_rows: NR_A::BITS12,
-            num_columns: NC_A::BITS8,
-            cas_latency: CAS_A::CLOCKS3,
-            rpipe: RPIPE_A::CLOCKS1,
-            nb: NB_A::NB4,
+            sdclk: SDCLK_A::Div2,
+            memory_width: MWID_A::Bits16,
+            num_rows: NR_A::Bits12,
+            num_columns: NC_A::Bits8,
+            cas_latency: CAS_A::Clocks3,
+            rpipe: RPIPE_A::Clocks1,
+            nb: NB_A::Nb4,
             read_burst: false,
             burst_length: FmcSdramBurstLength::Burst2,
             write_burst: false,
@@ -149,8 +149,8 @@ impl FmcSdramTiming {
         let nclk = (
             ns as u64 * clocks.hclk().raw() as u64
                 / match config.sdclk {
-                    SDCLK_A::DIV2 => 2,
-                    SDCLK_A::DIV3 => 3,
+                    SDCLK_A::Div2 => 2,
+                    SDCLK_A::Div3 => 3,
                     _ => 0,
                 }
                 + 1_000_000_000
@@ -173,9 +173,9 @@ impl FmcSdramTiming {
         let refresh_counter: u64 =
             FmcSdramTiming::ns_to_clk(clocks, config, timings_ns.refresh, 0, 0)
                 / match config.num_rows {
-                    NR_A::BITS11 => 1 << 11,
-                    NR_A::BITS12 => 1 << 12,
-                    NR_A::BITS13 => 1 << 13,
+                    NR_A::Bits11 => 1 << 11,
+                    NR_A::Bits12 => 1 << 12,
+                    NR_A::Bits13 => 1 << 13,
                 } as u64;
         let refresh_counter = if refresh_counter > 61 {
             refresh_counter - 20
@@ -262,7 +262,7 @@ impl<PINS> FmcSdram</*FMC,*/ PINS> {
             // Configure sdram. sdclk, rburst, rpipe have to be set in sdcr1 (also for bank2)
             match config.bank {
                 FmcSdramBank::BANK1 | FmcSdramBank::BOTH_BANKS => {
-                    fmc.sdcr1.write(
+                    fmc.sdcr1().write(
                         |w| {
                             w.rpipe()
                                 .variant(config.rpipe)
@@ -280,9 +280,9 @@ impl<PINS> FmcSdram</*FMC,*/ PINS> {
                                 .variant(config.num_columns)
                                 .rburst()
                                 .variant(if config.read_burst {
-                                    RBURST_A::ENABLED
+                                    RBURST_A::Enabled
                                 } else {
-                                    RBURST_A::DISABLED
+                                    RBURST_A::Disabled
                                 })
                                 .wp()
                                 .disabled()
@@ -290,23 +290,23 @@ impl<PINS> FmcSdram</*FMC,*/ PINS> {
                     );
                 }
                 FmcSdramBank::BANK2 => {
-                    fmc.sdcr1.modify(|_, w| {
+                    fmc.sdcr1().modify(|_, w| {
                         w.rpipe()
                             .variant(config.rpipe)
                             .sdclk()
                             .variant(config.sdclk)
                             .rburst()
                             .variant(if config.read_burst {
-                                RBURST_A::ENABLED
+                                RBURST_A::Enabled
                             } else {
-                                RBURST_A::DISABLED
+                                RBURST_A::Disabled
                             })
                     });
                 }
             }
             match config.bank {
                 FmcSdramBank::BANK2 | FmcSdramBank::BOTH_BANKS => {
-                    fmc.sdcr2.write(
+                    fmc.sdcr2().write(
                         |w| {
                             w.nb()
                                 .variant(config.nb)
@@ -329,7 +329,7 @@ impl<PINS> FmcSdram</*FMC,*/ PINS> {
             // Setup timings. trp and trc have to be set in sdtr1
             match config.bank {
                 FmcSdramBank::BANK1 | FmcSdramBank::BOTH_BANKS => {
-                    fmc.sdtr1.write(|w| {
+                    fmc.sdtr1().write(|w| {
                         w.trcd()
                             .bits(timing.rcd)
                             .trp()
@@ -347,13 +347,13 @@ impl<PINS> FmcSdram</*FMC,*/ PINS> {
                     });
                 }
                 FmcSdramBank::BANK2 => {
-                    fmc.sdtr1
+                    fmc.sdtr1()
                         .modify(|_, w| w.trp().bits(timing.rp).trc().bits(timing.rc));
                 }
             }
             match config.bank {
                 FmcSdramBank::BANK2 | FmcSdramBank::BOTH_BANKS => {
-                    fmc.sdtr2.write(|w| {
+                    fmc.sdtr2().write(|w| {
                         w.trcd()
                             .bits(timing.rcd)
                             .twr()
@@ -369,36 +369,36 @@ impl<PINS> FmcSdram</*FMC,*/ PINS> {
                 FmcSdramBank::BANK1 => {}
             }
 
-            let _sdcr1 = fmc.sdcr1.read().bits();
-            let _sdcr2 = fmc.sdcr2.read().bits();
-            let _sdtr1 = fmc.sdtr1.read().bits();
-            let _sdtr2 = fmc.sdtr2.read().bits();
+            let _sdcr1 = fmc.sdcr1().read().bits();
+            let _sdcr2 = fmc.sdcr2().read().bits();
+            let _sdtr1 = fmc.sdtr1().read().bits();
+            let _sdtr2 = fmc.sdtr2().read().bits();
 
             // Enable sdram clocks
-            sdram.sdram_command(fmc, config.bank, MODE_AW::CLOCKCONFIGURATIONENABLE, 0, 0);
+            sdram.sdram_command(fmc, config.bank, MODE_AW::ClockConfigurationEnable, 0, 0);
             delay.delay_us(500); // sleep >>100us (sdram dependent)
             fmc.busy_wait();
 
             // Issue "Precharge all" command
-            sdram.sdram_command(fmc, config.bank, MODE_AW::PALL, 0, 0);
+            sdram.sdram_command(fmc, config.bank, MODE_AW::Pall, 0, 0);
             fmc.busy_wait();
 
             // Set number of autorefresh command that should be issued to 8 (sdram dependant)
-            sdram.sdram_command(fmc, config.bank, MODE_AW::AUTOREFRESHCOMMAND, 8, 0);
+            sdram.sdram_command(fmc, config.bank, MODE_AW::AutoRefreshCommand, 8, 0);
             fmc.busy_wait();
 
             // Load the mode register
             sdram.sdram_command(
                 fmc,
                 config.bank,
-                MODE_AW::LOADMODEREGISTER,
+                MODE_AW::LoadModeRegister,
                 0,
                 config.burst_length as u16
                     | fmc_sdram_mode_cmd::BURST_TYPE_SEQUENTIAL
                     | match config.cas_latency {
-                        CAS_A::CLOCKS1 => fmc_sdram_mode_cmd::CAS_LATENCY_1,
-                        CAS_A::CLOCKS2 => fmc_sdram_mode_cmd::CAS_LATENCY_2,
-                        CAS_A::CLOCKS3 => fmc_sdram_mode_cmd::CAS_LATENCY_3,
+                        CAS_A::Clocks1 => fmc_sdram_mode_cmd::CAS_LATENCY_1,
+                        CAS_A::Clocks2 => fmc_sdram_mode_cmd::CAS_LATENCY_2,
+                        CAS_A::Clocks3 => fmc_sdram_mode_cmd::CAS_LATENCY_3,
                     }
                     | fmc_sdram_mode_cmd::OPERATING_MODE_STANDARD
                     | if config.write_burst {

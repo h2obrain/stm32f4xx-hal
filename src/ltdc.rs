@@ -368,7 +368,7 @@ impl LtdcLowLevelExt for LTDC {
             Layer2 => &self.layer2,
         }
         .cfbar
-        .write(|w| unsafe { w.bits(fbuffer) });
+        .write(|w| w.bits(fbuffer));
     }
 }
 
